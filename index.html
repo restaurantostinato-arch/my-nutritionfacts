@@ -423,8 +423,19 @@
       </div>
       <div class="field">
         <label class="field-label">材料と分量</label>
+        <!-- 一括貼り付けエリア -->
+        <div id="bulk-area" style="margin-bottom:10px;">
+          <textarea id="bulk-input" placeholder="材料をまとめて貼り付け（1行に1材料）&#10;例：&#10;菊芋: 200g&#10;ベーコン: 100g&#10;バター: 20g" style="min-height:90px;font-size:13px;"></textarea>
+          <div style="display:flex;gap:8px;margin-top:6px;">
+            <button class="add-btn" onclick="bulkPaste()" style="border-style:solid;color:var(--gold-light);border-color:rgba(201,168,76,0.4);">↓ 一括で入力欄に展開</button>
+            <button class="add-btn" onclick="toggleBulk()" id="bulk-toggle-btn" style="font-size:12px;">✕ 閉じる</button>
+          </div>
+        </div>
         <div class="ingredients-grid" id="ing-list"></div>
-        <button class="add-btn" onclick="addIng()">＋ 材料を追加</button>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="add-btn" onclick="addIng()">＋ 材料を追加</button>
+          <button class="add-btn" onclick="toggleBulk()" id="bulk-open-btn" style="display:none;font-size:12px;border-style:dashed;">📋 まとめて貼り付け</button>
+        </div>
       </div>
       <div class="divider"></div>
       <div class="field" style="margin-bottom:0;">
@@ -506,6 +517,33 @@ SECTION:アドバイス
       <button class="remove-btn" onclick="removeIng(${id})" aria-label="削除">×</button>`;
     list.appendChild(row);
   }
+
+  function toggleBulk() {
+    const area = document.getElementById('bulk-area');
+    const openBtn = document.getElementById('bulk-open-btn');
+    const isHidden = area.style.display === 'none';
+    area.style.display = isHidden ? 'block' : 'none';
+    openBtn.style.display = isHidden ? 'none' : 'inline-flex';
+    if (isHidden) document.getElementById('bulk-input').focus();
+  }
+
+  function bulkPaste() {
+    const text = document.getElementById('bulk-input').value.trim();
+    if (!text) { alert('材料を入力してください。'); return; }
+    const lines = text.split('\n').map(l => l.trim()).filter(l => l);
+    lines.forEach(line => {
+      // 区切り文字（: ： , 　 スペース等）で材料名と分量を分割
+      const match = line.match(/^(.+?)[\s　]*[:\：,，]\s*(.+)$/) || line.match(/^(.+?)\s{2,}(.+)$/);
+      if (match) {
+        addIng(match[1].replace(/^[・\-\*\d\.\s]+/, '').trim(), match[2].trim());
+      } else {
+        addIng(line.replace(/^[・\-\*\d\.\s]+/, '').trim(), '');
+      }
+    });
+    document.getElementById('bulk-input').value = '';
+    toggleBulk();
+  }
+
 
   function removeIng(id) {
     document.getElementById('ing-' + id)?.remove();
