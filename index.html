@@ -613,8 +613,10 @@ SECTION:アドバイス
         })
       });
       const data = await res.json();
-      const text = (data.content||[]).map(b=>b.text||'').join('');
-      if (!text) throw new Error('応答が空です');
+      if (data.error) throw new Error("APIエラー: " + data.error.type + " - " + data.error.message);
+      if (!res.ok) throw new Error("HTTPエラー: " + res.status);
+      const text = (data.content||[]).map(function(b){return b.text||""}).join("");
+      if (!text) throw new Error("応答が空です (status:" + res.status + " type:" + (data.type||"?") + " stop:" + (data.stop_reason||"?") + ")");
       rc.innerHTML = renderResult(text);
       const now = new Date();
       document.getElementById('result-stamp').textContent =
