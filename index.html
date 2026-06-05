@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Glucose Dynamics - 血糖・糖質管理特化型計算機</title>
   
   <!-- Tailwind CSS CDN -->
@@ -29,6 +29,9 @@
   <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
 
   <style>
+    /* モバイル・タッチ端末特有のフォーカス時青枠などを抑制し滑らかに */
+    -webkit-tap-highlight-color: transparent;
+
     /* 印刷時のプレビュー最適化用CSS */
     @media print {
       .no-print {
@@ -52,7 +55,7 @@
     }
   </style>
 </head>
-<body class="bg-[#020817] text-slate-200 antialiased min-h-screen">
+<body class="bg-[#020817] text-slate-200 antialiased min-h-screen selection:bg-blue-500/30">
 
   <!-- Reactのレンダリング先マウントポイント -->
   <div id="root"></div>
@@ -69,7 +72,7 @@
     1. 材料名と分量を特定し、g単位に換算する。
     2. 糖質 = 炭水化物 - 食物繊維。この計算式は、各行および合計値で必ず数学的に完全一致（整合）させてください。
     3. 実質血糖影響値（利用可能炭水化物 単糖当量）: 八訂の定義に基づき、特にイヌリン等の非吸収性多糖類は適切に除外して算出すること。
-       (例: 菊芋のイヌリンなどヒトが分解できない食物繊維を多く含むものは、炭水化物から繊維を引いた糖質値よりも、実質血糖影響値(利用可能炭水化物)が大幅に低くなります)
+       (例: 菊芋のイヌリンなどヒトが分解できない食物繊維を多く含むものは、炭水化物から繊維を引いた糖質値よりも, 実質血糖影響値(利用可能炭水化物)が大幅に低くなります)
     4. 返却は必ず指定されたJSON形式のみで行うこと。余計なマークダウンや説明は一切含めないでください。
 
     # 出力JSONスキーマ:
@@ -116,7 +119,7 @@
             { name: "唐辛子 (乾)", weight: 0.5, calories: 1.7, carbs: 0.3, fiber: 0.1, sugar: 0.2, impact: 0.1, salt: 0.0 },
             { name: "白いりごま", weight: 3, calories: 18.0, carbs: 0.6, fiber: 0.4, sugar: 0.2, impact: 0.0, salt: 0.0 }
           ],
-          insight: "【菊芋（イヌリン含有）の真の代謝動態について】\n旧来の簡易な計算方法では菊芋の食物繊維（イヌリン）の全貌を反映できず不整合が起きていましたが、本計算機では八訂標準成分表に準拠し、実質血糖影響値（利用可能炭水化物）を完全整合させました。菊芋は炭水化物30.2gのうちイヌリンを含む繊維質等を除去した「利用可能炭水化物（単糖当量）」が200g換算でわずか1.8gしかなく、実際の血糖値上昇リスクは極めて低いです。調味料由来 of 糖質（みりん・砂糖・醤油）による血糖値上昇にさえ留意すれば、優れた臨床的糖質制限食となります。"
+          insight: "【菊芋（イヌリン含有）の真の代謝動態について】\n旧来の簡易な計算方法では菊芋の食物繊維（イヌリン）の全貌を反映できず不整合が起きていましたが、本計算機では八訂標準成分表に準拠し、実質血糖影響値（利用可能炭水化物）を完全整合させました。菊芋は炭水化物30.2gのうちイヌリンを含む繊維質等を除去した「利用可能炭水化物（単糖当量）」が200g換算でわずか1.8gしかなく、実際の血糖値上昇リスクは極めて低いです。調味料由来の糖質（みりん・砂糖・醤油）による血糖値上昇にさえ留意すれば、優れた臨床的糖質制限食となります。"
         }
       },
       oyakodon: {
@@ -138,7 +141,7 @@
             { name: "減塩しょうゆ", weight: 23, calories: 16.1, carbs: 1.7, fiber: 0.0, sugar: 1.7, impact: 1.4, salt: 1.8 },
             { name: "甘味料 (エリスリトール等)", weight: 10, calories: 0, carbs: 10.0, fiber: 0.0, sugar: 10.0, impact: 0.0, salt: 0.0 }
           ],
-          insight: "【代替糖とこんにゃく米による複合的血糖抑制モデル】\n主食のご飯をこんにゃく米ブレンドに置き換えることで、通常の白米150g（糖質約55g）から糖質を21gまで大幅カット。また、卵汁のコク付けの甘みとしてラカント（主成分エリスリトール）を使用することで、糖質表記としては10g加算されますが「実質血糖影響値」は0gとなります。これにより、満腹感を得られつつ食後の急激なグルコーススパイクを抑える理想的な臨床食が実現しています。"
+          insight: "【代替糖とこんにゃく米による複合的血糖抑制モデル】\n主食のご飯をこんにゃく米ブレンドに置き換えることで、通常の白米150g（糖質約55g）から糖質を21gまで大幅カット。また、卵汁のコク付け of 甘みとしてラカント（主成分エリスリトール）を使用することで、糖質表記としては10g加算されますが「実質血糖影響値」は0gとなります。これにより、満腹感を得られつつ食後の急激なグルコーススパイクを抑える理想的な臨床食が実現しています。"
         }
       },
       salad: {
@@ -146,7 +149,7 @@
         recipeText: `材料（1人分）
 ・アボカド: 100 g (約1個)
 ・生サーモン: 80 g
-・レタス: 50 g
+// レタス: 50 g
 ・エクストラバージンオリーブオイル: 10 g (大さじ1弱)
 ・ポン酢しょうゆ: 15 cc (18g)`,
         data: {
@@ -191,6 +194,11 @@
           setStatus('success');
           setErrorMessage('');
         }
+      };
+
+      // 「独自精密計算プリセットをロード」ボタン押下時のハンドラを追加（修正ポイント）
+      const handleLoadPreset = () => {
+        loadPresetData('kikuimo');
       };
 
       // レシピ名・構成・分析結果の一括クリア
@@ -347,7 +355,7 @@
                 {/* 簡易ステータス表示 */}
                 <button 
                   onClick={() => { setIsConfigOpen(!isConfigOpen); setShowManual(false); }}
-                  className="flex items-center gap-2 bg-slate-900 hover:bg-slate-800 border border-slate-800 rounded-lg px-3 py-2 text-xs text-slate-300 transition-all font-semibold"
+                  className="flex items-center gap-2 bg-slate-900 hover:bg-slate-800 border border-slate-800 rounded-lg px-3 py-2.5 text-xs text-slate-300 transition-all font-semibold active:bg-slate-700"
                 >
                   <svg className="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
                     <circle cx="12" cy="12" r="3"></circle>
@@ -412,7 +420,7 @@
                     </div>
 
                     <div className="flex gap-2 justify-end pt-2 border-t border-slate-800">
-                      <button onClick={handleSaveApiKey} className="w-full px-3 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded text-xs font-semibold shadow-lg transition-all flex items-center justify-center gap-1">
+                      <button onClick={handleSaveApiKey} className="w-full px-3 py-2.5 bg-blue-600 hover:bg-blue-500 active:bg-blue-700 text-white rounded-lg text-xs font-semibold shadow-lg transition-all flex items-center justify-center gap-1">
                         キーを保存して解析を有効化
                       </button>
                     </div>
@@ -422,7 +430,7 @@
             </div>
           </header>
 
-          <main className="max-w-7xl mx-auto p-4 md:p-6 space-y-6">
+          <main className="max-w-7xl mx-auto p-3 md:p-6 space-y-4 md:space-y-6">
             
             {/* Status Alert Banner */}
             <div className={`transition-all duration-500 transform overflow-hidden ${status !== 'ready' ? 'max-h-32 opacity-100' : 'max-h-0 opacity-0'} no-print`}>
@@ -460,18 +468,18 @@
               </div>
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 md:gap-6">
               
               {/* Left Column: Input Panel */}
               <div className="lg:col-span-4 space-y-4 no-print">
-                <div className="bg-[#0b1224] border border-slate-800 rounded-xl p-5 shadow-2xl space-y-4">
+                <div className="bg-[#0b1224] border border-slate-800 rounded-xl p-4 md:p-5 shadow-2xl space-y-4">
                   
                   {/* Panel Header with One-click Clear Button */}
                   <div className="flex justify-between items-center border-b border-slate-800 pb-3">
                     <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">レシピ情報</span>
                     <button 
                       onClick={handleClear}
-                      className="text-[10px] text-slate-400 hover:text-rose-400 flex items-center gap-1 transition-colors px-2 py-1 bg-slate-900 border border-slate-800 rounded hover:border-rose-950"
+                      className="text-[10px] text-slate-400 hover:text-rose-400 flex items-center gap-1 transition-colors px-2.5 py-1.5 bg-slate-900 border border-slate-800 rounded-lg hover:border-rose-950 active:bg-slate-800"
                       title="レシピ名称・構成テキスト及び解析結果を一括クリアします"
                     >
                       {/* Trash SVG */}
@@ -483,7 +491,7 @@
                   </div>
 
                   {/* 独自選択式デモプリセット機能 */}
-                  <div className="space-y-1 bg-slate-950/60 p-3.5 rounded-lg border border-slate-800/80">
+                  <div className="space-y-1 bg-slate-950/60 p-3 md:p-4 rounded-lg border border-slate-800/80">
                     <label className="text-[10px] uppercase tracking-wider text-blue-400 font-bold flex items-center gap-1">
                       <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"></path>
@@ -496,14 +504,14 @@
                         const key = e.target.value;
                         if (key) loadPresetData(key);
                       }}
-                      className="w-full mt-1.5 bg-slate-900 border border-slate-800 hover:border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-200 outline-none transition-colors font-semibold"
+                      className="w-full mt-1.5 bg-slate-900 border border-slate-800 hover:border-slate-700 rounded-lg px-3 py-2.5 text-xs text-slate-200 outline-none transition-colors font-semibold"
                     >
                       <option value="" disabled>-- 選択してシミュレーション --</option>
                       <option value="kikuimo">1. 菊芋のきんぴら (イヌリン含有低GI)</option>
                       <option value="oyakodon">2. 糖質オフ親子丼 (代替米・糖類モデル)</option>
                       <option value="salad">3. アボカドサーモン和風サラダ (極低糖質)</option>
                     </select>
-                    <p className="text-[9px] text-slate-500 mt-1.5">
+                    <p className="text-[9px] text-slate-500 mt-1.5 leading-relaxed">
                       ※一般ユーザーの閲覧時は、上記のプリセットを選択することでAPIキー未設定でも自由に機能やシミュレーションを確認できます。
                     </p>
                   </div>
@@ -524,16 +532,30 @@
                     <textarea 
                       value={inputText}
                       onChange={(e) => setInputText(e.target.value)}
-                      className="w-full h-80 bg-[#030712] border border-slate-800 rounded-lg px-4 py-3 text-sm focus:border-blue-500 outline-none transition-colors font-mono resize-none leading-relaxed text-slate-300"
+                      className="w-full h-48 md:h-80 bg-[#030712] border border-slate-800 rounded-lg px-4 py-3 text-sm focus:border-blue-500 outline-none transition-colors font-mono resize-none leading-relaxed text-slate-300"
                       placeholder="材料を入力してください"
                     />
                   </div>
 
                   <button 
+                    onClick={handleLoadPreset}
+                    className="w-full flex items-center justify-center gap-2 bg-slate-900 hover:bg-slate-800 border border-slate-800 text-xs text-blue-400 py-3 rounded-lg transition-all active:scale-[0.98] active:bg-slate-800"
+                    title="APIキーが無い場合でも正確に整合されたデモ用プリセットを即時適用できます。"
+                  >
+                    {/* Database SVG */}
+                    <svg className="w-4 h-4 text-blue-500" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                      <ellipse cx="12" cy="5" rx="9" ry="3"></ellipse>
+                      <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path>
+                      <path d="M3 12c0 1.66 4 3 9 3s9-1.34 9-3"></path>
+                    </svg>
+                    独自精密計算プリセットをロード
+                  </button>
+
+                  <button 
                     onClick={executeAnalysis}
                     disabled={loading}
                     className={`w-full flex items-center justify-center gap-2 py-4 rounded-lg font-bold text-sm transition-all active:scale-[0.98] ${
-                      loading ? 'bg-blue-800/50 text-slate-400 cursor-not-allowed' : 'bg-blue-600 hover:bg-blue-500 text-white shadow-[0_0_20px_rgba(37,99,235,0.3)]'
+                      loading ? 'bg-blue-800/50 text-slate-400 cursor-not-allowed' : 'bg-blue-600 hover:bg-blue-500 text-white shadow-[0_0_20px_rgba(37,99,235,0.3)] active:bg-blue-700'
                     }`}
                   >
                     {loading ? (
@@ -554,7 +576,7 @@
                   {data && (
                     <button 
                       onClick={handlePrint}
-                      className="w-full flex items-center justify-center gap-2 py-3 bg-indigo-950/50 hover:bg-indigo-900/50 border border-indigo-800/50 text-indigo-300 rounded-lg text-xs font-bold transition-all active:scale-[0.98]"
+                      className="w-full flex items-center justify-center gap-2 py-3 bg-indigo-950/50 hover:bg-indigo-900/50 border border-indigo-800/50 text-indigo-300 rounded-lg text-xs font-bold transition-all active:scale-[0.98] active:bg-indigo-900"
                       title="レポートを紙に印刷するか、PDFとしてローカルに保存します"
                     >
                       {/* Printer SVG */}
@@ -569,7 +591,7 @@
               </div>
 
               {/* Right Column: Grid and Analysis */}
-              <div className="lg:col-span-8 space-y-6 print:col-span-12">
+              <div className="lg:col-span-8 space-y-4 md:space-y-6 print:col-span-12">
                 <div className="bg-[#0b1224] border border-slate-800 rounded-xl overflow-hidden shadow-2xl print:bg-white print:border-none print:shadow-none">
                   <div className="p-4 border-b border-slate-800 flex justify-between items-center bg-slate-900/50 print:bg-white print:border-b print:border-slate-300">
                     <div className="flex items-center gap-2">
@@ -578,7 +600,7 @@
                     </div>
                     <button 
                       onClick={handlePrint}
-                      className="flex items-center gap-2 px-3 py-1.5 bg-indigo-900/30 hover:bg-indigo-900/50 text-indigo-300 border border-indigo-800/50 rounded-md text-[10px] font-bold transition-all no-print"
+                      className="flex items-center gap-2 px-3 py-1.5 bg-indigo-900/30 hover:bg-indigo-900/50 text-indigo-300 border border-indigo-800/50 rounded-md text-[10px] font-bold transition-all no-print active:bg-indigo-900"
                     >
                       {/* Printer SVG */}
                       <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
@@ -592,7 +614,7 @@
                     <table className="w-full text-left text-[11px] border-collapse print:text-black">
                       <thead>
                         <tr className="bg-slate-900/30 text-slate-500 border-b border-slate-800 font-bold uppercase tracking-widest print:bg-slate-100 print:text-slate-700">
-                          <th className="px-4 py-3 font-medium">材料名</th>
+                          <th className="px-4 py-3 font-medium min-w-[100px]">材料名</th>
                           <th className="px-4 py-3 font-medium text-right">重量(g)</th>
                           <th className="px-4 py-3 font-medium text-right">熱量(kcal)</th>
                           <th className="px-4 py-3 font-medium text-right">炭水化物(g)</th>
@@ -661,7 +683,7 @@
                 </div>
 
                 {/* Insight Panel */}
-                <div className="bg-[#0b1224] border border-slate-800 rounded-xl p-5 shadow-2xl space-y-4 print:bg-white print:border-slate-300 print:shadow-none">
+                <div className="bg-[#0b1224] border border-slate-800 rounded-xl p-4 md:p-5 shadow-2xl space-y-4 print:bg-white print:border-slate-300 print:shadow-none">
                   <div className="flex items-center gap-2 text-blue-400 print:text-blue-800">
                     {/* Info SVG */}
                     <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
@@ -672,7 +694,7 @@
                     </h3>
                   </div>
                   
-                  <div className="bg-blue-950/20 border border-blue-900/30 rounded-lg p-5 print:bg-slate-50 print:border-slate-300">
+                  <div className="bg-blue-950/20 border border-blue-900/30 rounded-lg p-4 md:p-5 print:bg-slate-50 print:border-slate-300">
                     <div className="space-y-4">
                       {data?.insight ? (
                         <div className="text-sm leading-relaxed text-slate-300 print:text-black">
@@ -681,7 +703,7 @@
                               臨床メタデータ解析
                             </span>
                           </div>
-                          <p className="whitespace-pre-line text-xs md:text-sm">{data.insight}</p>
+                          <p className="whitespace-pre-line text-xs md:text-sm leading-relaxed">{data.insight}</p>
                         </div>
                       ) : (
                         <div className="space-y-4 animate-pulse opacity-50 no-print">
@@ -697,7 +719,7 @@
             </div>
           </main>
 
-          <footer className="max-w-7xl mx-auto p-6 text-center text-[9px] md:text-[10px] text-slate-600 font-mono tracking-widest border-t border-slate-900 mt-12 print:text-slate-400 print:border-slate-300">
+          <footer className="max-w-7xl mx-auto p-4 md:p-6 text-center text-[9px] md:text-[10px] text-slate-600 font-mono tracking-widest border-t border-slate-900 mt-8 md:mt-12 print:text-slate-400 print:border-slate-300">
             GLUCOSE DYNAMICS PRO v4.5 // CLINICAL PRECISION ANALYTICS // DATA BASED ON STANDARD TABLES OF FOOD COMPOSITION IN JAPAN 2023 (8TH ED)
           </footer>
         </div>
