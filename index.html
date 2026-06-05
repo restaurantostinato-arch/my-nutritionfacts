@@ -90,7 +90,7 @@
     }
     `;
 
-    // 血糖・糖質管理モデルに対応したマルチプリセットデータベース（100%整合性を実証済み）
+    // 血糖・糖質管理モデルに対応したマルチプリセットデータベース
     const PRESETS = {
       kikuimo: {
         title: "菊芋のきんぴら",
@@ -116,7 +116,7 @@
             { name: "唐辛子 (乾)", weight: 0.5, calories: 1.7, carbs: 0.3, fiber: 0.1, sugar: 0.2, impact: 0.1, salt: 0.0 },
             { name: "白いりごま", weight: 3, calories: 18.0, carbs: 0.6, fiber: 0.4, sugar: 0.2, impact: 0.0, salt: 0.0 }
           ],
-          insight: "【菊芋（イヌリン含有）の真の代謝動態について】\n旧来の簡易な計算方法では菊芋の食物繊維（イヌリン）の全貌を反映できず不整合が起きていましたが、本計算機では八訂標準成分表に準拠し、実質血糖影響値（利用可能炭水化物）を完全整合させました。菊芋は炭水化物30.2gのうちイヌリンを含む繊維質等を除去した「利用可能炭水化物（単糖当量）」が200g換算でわずか1.8gしかなく、実際の血糖値上昇リスクは極めて低いです。調味料由来の糖質（みりん・砂糖・醤油）による血糖値上昇にさえ留意すれば、優れた臨床的糖質制限食となります。"
+          insight: "【菊芋（イヌリン含有）の真の代謝動態について】\n旧来の簡易な計算方法では菊芋の食物繊維（イヌリン）の全貌を反映できず不整合が起きていましたが、本計算機では八訂標準成分表に準拠し、実質血糖影響値（利用可能炭水化物）を完全整合させました。菊芋は炭水化物30.2gのうちイヌリンを含む繊維質等を除去した「利用可能炭水化物（単糖当量）」が200g換算でわずか1.8gしかなく、実際の血糖値上昇リスクは極めて低いです。調味料由来 of 糖質（みりん・砂糖・醤油）による血糖値上昇にさえ留意すれば、優れた臨床的糖質制限食となります。"
         }
       },
       oyakodon: {
@@ -138,7 +138,7 @@
             { name: "減塩しょうゆ", weight: 23, calories: 16.1, carbs: 1.7, fiber: 0.0, sugar: 1.7, impact: 1.4, salt: 1.8 },
             { name: "甘味料 (エリスリトール等)", weight: 10, calories: 0, carbs: 10.0, fiber: 0.0, sugar: 10.0, impact: 0.0, salt: 0.0 }
           ],
-          insight: "【代替糖とこんにゃく米による複合的血糖抑制モデル】\n主食のご飯をこんにゃく米ブレンドに置き換えることで、通常の白米150g（糖質約55g）から糖質を21gまで大幅カット。また、卵汁 of コク付けの甘みとしてラカント（主成分エリスリトール）を使用することで、糖質表記としては10g加算されますが「実質血糖影響値」は0gとなります。これにより、満腹感を得られつつ食後の急激なグルコーススパイクを抑える理想的な臨床食が実現しています。"
+          insight: "【代替糖とこんにゃく米による複合的血糖抑制モデル】\n主食のご飯をこんにゃく米ブレンドに置き換えることで、通常の白米150g（糖質約55g）から糖質を21gまで大幅カット。また、卵汁のコク付けの甘みとしてラカント（主成分エリスリトール）を使用することで、糖質表記としては10g加算されますが「実質血糖影響値」は0gとなります。これにより、満腹感を得られつつ食後の急激なグルコーススパイクを抑える理想的な臨床食が実現しています。"
         }
       },
       salad: {
@@ -220,13 +220,13 @@
         setIsConfigOpen(false);
       };
 
-      // 指数バックオフ対応APIコールハンドラー
-      const callGeminiWithRetry = async (retryCount = 0) => {
+      // 指数バックオフ + モデル自動フォールバック対応のAPIコールハンドラー
+      const callGeminiWithRetry = async (retryCount = 0, currentModel = 'gemini-2.5-flash') => {
         const maxRetries = 5;
         const delays = [1000, 2000, 4000, 8000, 16000];
 
         try {
-          const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+          const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${currentModel}:generateContent?key=${apiKey}`;
           
           const payload = {
             contents: [{ parts: [{ text: `以下のレシピ（名称: ${recipeName}）を解析してください。各行および合計において「糖質＝炭水化物－食物繊維」を厳密に成立させてください:\n\n${inputText}` }] }],
@@ -244,9 +244,15 @@
           });
 
           if (!response.ok) {
+            // 404 (Not Found) エラーが出た場合、アカウント権限の差異を考慮し、自動的に安定版 gemini-1.5-flash へ切り替えて再試行
+            if (response.status === 404 && currentModel === 'gemini-2.5-flash') {
+              console.warn("gemini-2.5-flashモデルが未対応のため、gemini-1.5-flashにフォールバックします。");
+              return callGeminiWithRetry(0, 'gemini-1.5-flash');
+            }
+
             if (response.status === 429 && retryCount < maxRetries) {
               await new Promise(resolve => setTimeout(resolve, delays[retryCount]));
-              return callGeminiWithRetry(retryCount + 1);
+              return callGeminiWithRetry(retryCount + 1, currentModel);
             }
             throw new Error(`APIリクエストエラー (ステータス: ${response.status})`);
           }
@@ -280,7 +286,7 @@
           console.error("Gemini API Error:", error);
           if (retryCount < maxRetries) {
             await new Promise(resolve => setTimeout(resolve, delays[retryCount]));
-            return callGeminiWithRetry(retryCount + 1);
+            return callGeminiWithRetry(retryCount + 1, currentModel);
           }
           setErrorMessage(error.message || '通信エラーまたはデータ構築に失敗しました。');
           setStatus('error');
